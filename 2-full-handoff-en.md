@@ -37,9 +37,9 @@ mouse/screen, never ask him to click in a slicer, no third-party MCP. He wants c
    Sources: forum.bambulab.com/t/ 163717 (sensor sliver), 253524 (arm off the gear, fixed), 232356 (right hotend, guide).
 3. He can leave. Remotely, for EACH colour: load → flow SEEN on camera against a light background → unload → load again.
    All four must pass for both colours. One failed or skipped = no start.
-4. **First print = `letlock` (letter alone, ~51 min, 12 colour changes), not the 6 h plate.** It proves both colours and the changes cheaply.
-   Red runs alone up to 6.2 mm, so the first black change comes late: stay until the first 3–4 changes have passed.
-5. Letter good → the ornaments, `ornlock` (~4 h), or everything on one plate, `alllock` (~4 h 30 min).
+4. **First print = `letlock` (letter alone, ~39 min, 4 real colour changes), not the 6 h plate.** It proves both colours and the changes cheaply.
+   Red runs alone up to 6.2 mm, so the first black change comes late: stay until all 4 changes have passed.
+5. Letter good → the ornaments, `ornlock` (~3 h 12 min), or everything on one plate, `alllock` (~3 h 26 min).
 
 ### Material: stay with black ABS (15.12)
 - the owner questioned the PETG swap («зачем? у нас же вроде не возникло никакой проблемы»). The black jam is a cut remnant, not the material.
@@ -84,9 +84,9 @@ Slicer estimates on Mac Bambu Studio (address: private repo), same models. **Non
 | Letter alone, as designed | 1 h 53 min | 88 |
 | **`letmix`: letter, black only in the top 0.8 mm, 0.2 up to 6 mm then 0.08** | **50 min** | 11 |
 | **`allmix`: everything on one plate with all of the above** | **3 h 54 min** | 13 |
-| **USE: `letlock`, letter with the lock** | **51 min** | 12 |
-| **USE: `ornlock`, ornaments with the lock and the new ballerina** | **4 h 03 min** | 13 |
-| **USE: `alllock`, everything on one plate** | **4 h 30 min** | 23 |
+| **USE: `letlock`, letter with the lock, hollow, shared lock layers** | **39 min** | 6 |
+| **USE: `ornlock`, ornaments with the lock and the new ballerina, hollow, shared lock layers, snowflakes** | **3 h 12 min** | 7 |
+| **USE: `alllock`, everything on one plate, hollow, shared lock layers, snowflakes** | **3 h 26 min** | 7 |
 
 Counts are T commands, including the starting selection. Why it works:
 - **The letter caused the changes.** Ornaments are red up to 6.2 mm and black above: one real change. The letter's black core ran through its
@@ -99,11 +99,36 @@ Counts are T commands, including the starting selection. Why it works:
   on its own plate.
 - Outside evidence: CNC Kitchen measured a two-colour panda at 2 h on two nozzles versus 5 h through one AMS nozzle, 40 g versus 129 g.
 
+### Hollow inside (the owner 17.12: as hollow as possible, only supports and the fastening) — in the `*lock` slices
+- Infill 8 % gyroid (was 15 %), 3 bottom layers = 0.6 mm (was 7). Before: letter 51 min, ornaments 4 h 03, plate 4 h 29; with hollow alone 48 min / 3 h 35 / 3 h 58.
+- Walls, top, relief and lock are unchanged. `top_shell_thickness` stays 1.0: lower it and the slicer makes the black insert sparse.
+- Tried and not used: 5 % (letter 47 min, ornaments 3 h 26; top may sag over wider gaps), lightning 10 % (slower: 48 min 29 s / 3 h 41).
+- The letter gains little: its time is the prime tower, colour changes and outer walls. Not printed yet: look for dimples on the red top;
+  if there are any, return to 15 % infill.
+
+### Fewer nozzle changes: 23 → 7 (the owner 17.12) — in the `*lock` slices
+- The locks lay at different heights (ornaments 5.4–6.2 mm, letter 6.2–7.0) and each 0.08 layer there cost a change. Now `BASE` = 7.0 in
+  `ornaments_build.py` (ornaments 9.0 mm thick, were 8.2; the letter stays 7.0) and 6.2–7.0 is printed in 0.2 layers (`KEY` in `slice_variants.py`).
+  Plate 3 h 58 → 3 h 15. Of the 7 T commands, 2 are the start, 5 are real changes. Foot and red lip are two 0.2 layers each.
+- Price: coarser steps on the top 0.8 mm of every red chamfer; the raised black relief keeps 0.08. Not printed yet: judge it on the letter first.
+- Rebuild: `ornaments_build.py <out> 10 170` (170 = H2D plate centre, the default 128 is wrong here), then copy `plate-lock.3mf` to `slice/`.
+
+### Christmas lettering and snowflakes (the owner 17.12, chosen from a preview) — in the `*lock` slices
+- Ballet: «Merry Christmas» in script (SignPainter) along the bottom; Georgia: capitals (Arial Rounded Bold) along the top; heart: snowflakes only,
+  BEST WIFE raised to the notch and the lines brought closer. Snowflakes replace all dots and stars. The approved dancer is untouched.
+- Code: `arc_text` and `flake` in `ornaments_build.py`. Lines are ~0.8–0.9 mm; the script has a few thinner tips: check them on the print.
+- Relief layers (the owner 17.12: ok if the detail does not suffer): 0.2 up to 8.6 mm, only the top 0.4 mm in 0.08 = 13 layers instead of 25.
+  The sides are straight, so the outline stays (compared in the gcode: ~1 mm² of 3600 differs). Plate 4 h 04 → 3 h 26.
+- Not used: a lower relief, 1.2 mm instead of 2.0, saves ~15 min more.
+- Georgia: mountains are a free drawing, not a real ridge; now symmetric (one slope for all). The snow lines end exactly on the slopes; before, the middle peak showed a second contour.
+
 ### Lock: black keyed into red (the owner 15.12: one material must go into the other) — USE THE `*lock` SLICES
-- The black relief used to lie flat on red and only the weak ABS/PETG bond held it. Now it goes 0.8 mm into the red: a 0.4 mm neck (0.25 mm
-  narrower per side) and a 0.4 mm foot (0.2 mm wider per side), so a red lip covers the foot. The visible outline does not change.
+- The black relief used to lie flat on red and only the weak ABS/PETG bond held it. Now it goes 0.8 mm into the red (6.2–7.0 mm): a 0.4 mm neck at
+  the FULL width of the line and a 0.4 mm foot 0.45 mm wider per side, so a red lip covers the foot. The visible outline does not change.
+- Trap 17.12: the first lock had a neck 0.25 mm narrower per side. Under thin lines it nearly vanished: measured in the gcode it was 17 % of a
+  snowflake's area, they would have snapped off. Now at least 92 % under each of the 50 black parts. Code: `lock_root`.
 - Letter: the black insert is 0.45 mm wider per side in its lower half, under the red edge.
-- `letlock` 51 min / 12 changes, `ornlock` ~4 h 03 / 13, `alllock` ~4 h 29 / 23. Not printed yet, the holding force is not measured.
+- Times and changes: table in §2 (`*lock` rows). Not printed yet, the holding force is not measured.
 - Ballerina (15.12): he rejected the stick figure («квадратный робот») and my own redraw (arms not anatomical) and asked for a real dancer's contour.
   Now a real arabesque outline, CC0, https://svgsilh.com/image/2024547.html, in `slice/ballerina-arabesque.json`; hands redrawn as one soft line
   because a 0.4 nozzle cannot print the fingers. People and figures: start from a real reference, never draw by hand. **Approved 15.12 from six variants: «номер 2 ок». Do not change it.** Geometry lives in
